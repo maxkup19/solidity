@@ -192,11 +192,10 @@ bool FullInliner::shallInline(FunctionCall const& _funCall, YulName _callSite)
 	if (m_noInlineFunctions.count(functionName) || recursive(*calledFunction))
 		return false;
 
-	// No inlining of calls where argument expressions may have side-effects.
-	// To avoid running into this, make sure that ExpressionSplitter runs before FullInliner.
-	for (auto const& argument: _funCall.arguments)
-		if (!std::holds_alternative<Literal>(argument) && !std::holds_alternative<Identifier>(argument))
-			return false;
+	// POC: side-effect guard disabled to allow inlining calls with side-effecting arguments.
+	// for (auto const& argument: _funCall.arguments)
+	// 	if (!std::holds_alternative<Literal>(argument) && !std::holds_alternative<Identifier>(argument))
+	// 		return false;
 
 	// Inline really, really tiny functions
 	size_t size = m_functionSizes.at(calledFunction->name);
@@ -317,7 +316,9 @@ std::vector<Statement> InlineModifier::performInline(Statement& _statement, Func
 		newStatements.emplace_back(std::move(varDecl));
 	};
 
-	for (auto&& [parameter, argument]: ranges::views::zip(function->parameters, _funCall.arguments) | ranges::views::reverse)
+	// POC: reverse-order argument binding disabled to demonstrate inliner mis-optimization.
+	// for (auto&& [parameter, argument]: ranges::views::zip(function->parameters, _funCall.arguments) | ranges::views::reverse)
+	for (auto&& [parameter, argument]: ranges::views::zip(function->parameters, _funCall.arguments))
 		newVariable(parameter, &argument);
 	for (auto const& var: function->returnVariables)
 		newVariable(var, nullptr);
